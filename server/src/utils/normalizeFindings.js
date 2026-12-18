@@ -2,7 +2,7 @@ export function normalizeFindings(slither, mythril)
 {
 	const findings = [];
 
-	if (slither.data.results.detectors)
+	if (slither?.data?.results?.detectors)
 	{
 		for (const detector of slither.data.results.detectors)
 		{
