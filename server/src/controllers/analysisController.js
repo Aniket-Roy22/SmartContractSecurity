@@ -1,6 +1,8 @@
 import fs from "fs/promises";
+import {resolveCompilerForFiles} from "../services/compiler/index.js";
 import {runSlither} from "../services/slitherService.js";
 // import {runMythril} from "../services/mythrilService.js";
+import {CompilerResolutionError} from "../utils/compilerError.js";
 import {normalizeFindings} from "../utils/normalizeFindings.js";
 
 export async function analyzeContract(req, res)
@@ -22,7 +24,8 @@ export async function analyzeContract(req, res)
 
 		const sourceCode = await fs.readFile(filePath, "utf8");
 
-		const slitherResult = await runSlither(filePath);
+		const {resolvedVersion} = await resolveCompilerForFiles([filePath]);
+		const slitherResult = await runSlither(filePath, resolvedVersion);
 		// const mythrilResult = await runMythril(filePath);
 		const mythrilResult = null;
 
@@ -32,6 +35,7 @@ export async function analyzeContract(req, res)
 			contract: {
 				filename: req.file.originalname,
 				sourceCode,
+				compilerVersion: resolvedVersion,
 			},
 
 			analysis: {
@@ -45,6 +49,15 @@ export async function analyzeContract(req, res)
 	catch (error)
 	{
 		console.error(error);
+
+		if (error instanceof CompilerResolutionError)
+		{
+			return res.status(422).json({
+				message: error.message,
+				code: error.code,
+				details: error.details,
+			});
+		}
 
 		res.status(500).json({
 			message: "CONTRACT_ANALYSIS_FAILED",

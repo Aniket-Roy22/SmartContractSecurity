@@ -1,8 +1,14 @@
+import fs from "fs";
 import multer from "multer";
 import path from "path";
 
+const UPLOAD_DIR = "uploads/";
+if (!fs.existsSync(UPLOAD_DIR)) {
+	fs.mkdirSync(UPLOAD_DIR, {recursive: true});
+}
+
 const storage = multer.diskStorage({
-	destination: "uploads/",
+	destination: UPLOAD_DIR,
 
 	filename: (req, file, cb) => {
 		const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`;
