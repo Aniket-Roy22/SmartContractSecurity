@@ -1,6 +1,5 @@
 fastapi
 uvicorn
-python-dotenv
 pandas
 langchain
 langchain-community
@@ -11,3 +10,5 @@ chromadb
 sentence-transformers
 grpcio==1.71.0
 scipy==1.15.3
+langchain-google-genai==4.6.1
+python-dotenv==1.2.4
