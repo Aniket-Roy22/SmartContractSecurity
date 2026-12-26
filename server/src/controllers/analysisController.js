@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import {resolveCompilerForFiles} from "../services/compiler/index.js";
 import {runSlither} from "../services/slitherService.js";
-// import {runMythril} from "../services/mythrilService.js";
+import {runMythril} from "../services/mythrilService.js";
 import {CompilerResolutionError} from "../utils/compilerError.js";
 import {normalizeFindings} from "../utils/normalizeFindings.js";
 
@@ -26,8 +26,7 @@ export async function analyzeContract(req, res)
 
 		const {resolvedVersion} = await resolveCompilerForFiles([filePath]);
 		const slitherResult = await runSlither(filePath, resolvedVersion);
-		// const mythrilResult = await runMythril(filePath);
-		const mythrilResult = null;
+		const mythrilResult = await runMythril(filePath, resolvedVersion);
 
 		const findings = normalizeFindings(slitherResult, mythrilResult);
 

@@ -13,9 +13,15 @@ const CACHE_TTL_MS = 30_000;
 function getSolcSelectPath()
 {
 	const binName = process.platform === "win32" ? "solc-select.exe" : "solc-select";
-	if (process.env.SLITHER_BIN)
+
+	if (process.env.SOLC_SELECT_BIN)
 	{
-		const venvBin = path.dirname(process.env.SLITHER_BIN);
+		return path.resolve(process.env.SOLC_SELECT_BIN);
+	}
+
+	if (process.env.MYTHRIL_BIN)
+	{
+		const venvBin = path.dirname(path.resolve(process.env.MYTHRIL_BIN));
 		return path.join(venvBin, binName);
 	}
 	return binName;
@@ -24,13 +30,17 @@ function getSolcSelectPath()
 export async function getInstalledCompilers({forceRefresh = false} = {})
 {
 	const now = Date.now();
-	if (!forceRefresh && cachedInventory && now - cacheTimestamp < CACHE_TTL_MS)
+	if (
+		!forceRefresh &&
+		cachedInventory &&
+		now - cacheTimestamp < CACHE_TTL_MS
+	)
 	{
 		return cachedInventory;
 	}
 
 	const solcSelectBin = getSolcSelectPath();
-	const venvBin = process.env.SLITHER_BIN ? path.dirname(process.env.SLITHER_BIN) : "";
+	const venvBin = path.dirname(solcSelectBin);
 
 	let stdout;
 	try
@@ -40,7 +50,8 @@ export async function getInstalledCompilers({forceRefresh = false} = {})
 			windowsHide: true,
 			env: {
 				...process.env,
-				PATH: venvBin ? `${venvBin}${path.delimiter}${process.env.PATH}` : process.env.PATH,
+				SOLC_SELECT_DIR: process.env.SOLC_SELECT_DIR,
+				PATH: `${venvBin}${path.delimiter}${process.env.PATH || ""}`,
 			},
 		});
 		stdout = result.stdout;
@@ -50,7 +61,7 @@ export async function getInstalledCompilers({forceRefresh = false} = {})
 		throw new CompilerResolutionError(
 			`Failed to execute solc-select at ${solcSelectBin}: ${err.message}`,
 			"SOLC_SELECT_UNAVAILABLE",
-			{originalError: err.message}
+			{originalError: err.message},
 		);
 	}
 
@@ -62,7 +73,6 @@ export async function getInstalledCompilers({forceRefresh = false} = {})
 		const line = rawLine.trim();
 		if (!line) continue;
 
-		// Matches "0.8.26" or "0.8.19 (current, set by ...)"
 		const match = line.match(/^(\d+\.\d+\.\d+)(?:\s+\((current[^)]*)\))?$/);
 		if (match)
 		{
@@ -84,7 +94,7 @@ export async function getInstalledCompilers({forceRefresh = false} = {})
 	{
 		throw new CompilerResolutionError(
 			"No Solidity compiler versions are installed via solc-select.",
-			"NO_COMPILERS_INSTALLED"
+			"NO_COMPILERS_INSTALLED",
 		);
 	}
 
