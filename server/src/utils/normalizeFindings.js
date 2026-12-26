@@ -26,14 +26,16 @@ export function normalizeFindings(slither, mythril)
 		}
 	}
 
-	if (Array.isArray(mythril))
+	const mythrilIssues = mythril?.result?.issues;
+
+	if (Array.isArray(mythrilIssues))
 	{
-		for (const issue of mythril)
+		for (const issue of mythrilIssues)
 		{
 			findings.push({
 				source: "mythril",
 
-				type: issue["swc-id"] || "unknown",
+				type: issue["swc-id"] || issue.title || "unknown",
 
 				severity: normalizeMythrilSeverity(issue.severity),
 
@@ -43,9 +45,9 @@ export function normalizeFindings(slither, mythril)
 
 				locations: [
 					{
-						address: issue.address,
 						function: issue.function,
 						code: issue.code,
+						line: issue.lineno,
 					},
 				],
 			});
