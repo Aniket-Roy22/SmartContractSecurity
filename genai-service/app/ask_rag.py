@@ -11,7 +11,18 @@ database = Chroma(
 
 
 def ask_rag(question):
-    results = database.similarity_search(question, k=4)
+    results = []
+
+    # if the question has SWC numbers, get those exact pages
+    if "swc" in question.lower():
+        for number in range(100, 137):
+            if str(number) in question:
+                swc_id = "SWC-" + str(number)
+                results = results + database.similarity_search(question, k=1, filter={"swc_id": swc_id})
+
+    # otherwise, search by meaning
+    if len(results) == 0:
+        results = database.similarity_search(question, k=4)
 
     context = ""
     sources = []

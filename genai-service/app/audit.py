@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from ask_rag import database
 from llm import ask_llm
@@ -17,10 +18,12 @@ def audit_contract(code):
             context = context + document.page_content + "\n\n"
 
     prompt = f"""You are a smart contract auditor.
-Check the Solidity contract below for security problems.
+Check the Solidity contract below for security problems and bugs.
 Use the reference notes to help you. Report only problems that you can see in the contract.
-For each problem give: name, function, severity, reason and fix.
-If you find no problem, say "No issues found in this review", and that this does not guarantee the contract is safe.
+Reply with only a JSON list, with no other text.
+Each item must have these keys: "vulnerability", "severity", "function", "explanation", "fix".
+The severity must be High, Medium or Low.
+If you find no problem, reply with an empty list: []
 
 Reference notes:
 {context}
@@ -29,13 +32,23 @@ Contract:
 {code}
 """
 
-    return ask_llm(prompt)
+    answer = ask_llm(prompt)
+
+    # keep only the part from [ to ], in case the model adds extra text
+    start = answer.find("[")
+    end = answer.rfind("]") + 1
+    if start == -1 or end == 0:
+        raise ValueError("The model did not return a list: " + answer)
+
+    # turn the text into a Python list
+    return json.loads(answer[start:end])
 
 
 if __name__ == "__main__":
     file_path = Path(input("Path of .sol file: "))
     if file_path.is_file():
         code = file_path.read_text(encoding="utf-8")
-        print(audit_contract(code))
+        findings = audit_contract(code)
+        print(json.dumps(findings, indent=2))
     else:
         print("File not found")
