@@ -20,6 +20,7 @@ def audit_contract(code):
 Check the Solidity contract below for security problems.
 Use the reference notes to help you. Report only problems that you can see in the contract.
 For each problem give: name, function, severity, reason and fix.
+If you find no problem, say "No issues found in this review", and that this does not guarantee the contract is safe.
 
 Reference notes:
 {context}
