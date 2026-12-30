@@ -33,6 +33,8 @@ Contract:
 """
 
     answer = ask_llm(prompt)
+    if answer is None:
+        raise RuntimeError("The LLM call failed")
 
     # keep only the part from [ to ], in case the model adds extra text
     start = answer.find("[")
