@@ -1,12 +1,13 @@
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
+from config import CHROMA_DIR, COLLECTION_NAME
 from llm import ask_llm
 
 embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 database = Chroma(
-    collection_name="smart_contract_kb",
+    collection_name=COLLECTION_NAME,
     embedding_function=embeddings,
-    persist_directory="chroma_db",
+    persist_directory=str(CHROMA_DIR),
 )
 
 
